@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Marketing Manager - FastAPI Integration</title>
+    <style>
+        :root {
+            --color-primary: #2196F3;
+            --color-primary-hover: #1976D2;
+            --color-success: #4CAF50;
+            --color-warning: #FF9800;
+            --color-error: #F44336;
+            --color-bg: #f5f5f5;
+            --color-surface: #ffffff;
+            --color-text: #333333;
+            --color-border: #e0e0e0;
+            --spacing: 16px;
+            --radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, #1565c0 100%);
+            color: white;
+            padding: calc(var(--spacing) * 1.5);
+            border-radius: var(--radius);
+            margin-bottom: calc(var(--spacing) * 2);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: calc(var(--spacing) * 1.5);
+            margin-bottom: calc(var(--spacing) * 2);
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            padding: var(--spacing);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            font-size: 18px;
+            margin-bottom: var(--spacing);
+            padding-bottom: var(--spacing);
+            border-bottom: 2px solid var(--color-primary);
+            color: var(--color-primary);
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing);
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+            background-color: var(--color-surface);
+            color: var(--color-text);
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: var(--spacing);
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--color-primary-hover);
+            box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: var(--color-text);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #e0e0e0;
+        }
+
+        .btn-success {
+            background-color: var(--color-success);
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background-color: #45a049;
+        }
+
+        .btn-test {
+            background-color: var(--color-warning);
+            color: white;
+            flex: 0 1 auto;
+        }
+
+        .btn-test:hover:not(:disabled) {
+            background-color: #e68900;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 10px 20px;
+            background-color: var(--color-primary);
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .file-input-label:hover {
+            background-color: var(--color-primary-hover);
+        }
+
+        .file-name {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .recipients-preview {
+            background-color: #f9f9f9;
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+            padding: var(--spacing);
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 12px;
+        }
+
+        .recipients-preview table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .recipients-preview th,
+        .recipients-preview td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .recipients-preview th {
+            background-color: #f0f0f0;
+            font-weight: 600;
+        }
+
+        .status-message {
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: var(--spacing);
+            display: none;
+            font-size: 14px;
+        }
+
+        .status-success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            display: block;
+            border-left: 4px solid var(--color-success);
+        }
+
+        .status-error {
+            background-color: #ffebee;
+            color: #c62828;
+            display: block;
+            border-left: 4px solid var(--color-error);
+        }
+
+        .status-warning {
+            background-color: #fff3e0;
+            color: #e65100;
+            display: block;
+            border-left: 4px solid var(--color-warning);
+        }
+
+        .status-info {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            display: block;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .email-preview {
+            background-color: #f9f9f9;
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+            padding: var(--spacing);
+            margin-top: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: var(--color-border);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-success), #45a049);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .info-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 6px;
+        }
+
+        .smtp-presets {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: var(--spacing);
+        }
+
+        .preset-btn {
+            padding: 8px 12px;
+            border: 1px solid var(--color-border);
+            background-color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+            flex: 1;
+        }
+
+        .preset-btn:hover {
+            background-color: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .preset-btn.active {
+            background-color: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .manual-recipients {
+            margin-top: var(--spacing);
+            padding-top: var(--spacing);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .recipient-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 12px;
+            margin-bottom: 12px;
+            align-items: end;
+        }
+
+        .remove-btn {
+            padding: 8px 12px;
+            background-color: var(--color-error);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            flex: 0 1 auto;
+            min-width: auto;
+        }
+
+        .remove-btn:hover:not(:disabled) {
+            background-color: #d32f2f;
+        }
+
+        .recipient-count {
+            display: inline-block;
+            background-color: var(--color-primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(33, 150, 243, 0.3);
+            border-top: 2px solid var(--color-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .campaign-results {
+            margin-top: var(--spacing);
+            padding: var(--spacing);
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            border-left: 4px solid var(--color-success);
+            display: none;
+        }
+
+        .campaign-results.show {
+            display: block;
+        }
+
+        .results-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: var(--spacing);
+        }
+
+        .result-item {
+            text-align: center;
+            padding: var(--spacing);
+            background-color: white;
+            border-radius: 4px;
+            border: 1px solid var(--color-border);
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--color-primary);
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .details-table th,
+        .details-table td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .details-table th {
+            background-color: var(--color-primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        .success-badge {
+            display: inline-block;
+            background-color: var(--color-success);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .error-badge {
+            display: inline-block;
+            background-color: var(--color-error);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📧 Email Marketing Manager - FastAPI</h1>
+            <p>Gérez vos campagnes d'email marketing avec intégration API en temps réel</p>
+        </header>
+
+        <!-- Configuration SMTP -->
+        <div class="card full-width">
+            <h2>1️⃣ Configuration SMTP</h2>
+            <p style="margin-bottom: var(--spacing); color: #666; font-size: 14px;">Sélectionnez un fournisseur prédéfini ou entrez vos paramètres personnalisés</p>
+            
+            <div class="smtp-presets">
+                <button class="preset-btn" onclick="setSmtpPreset('gmail')">📨 Gmail</button>
+                <button class="preset-btn" onclick="setSmtpPreset('outlook')">📮 Outlook</button>
+                <button class="preset-btn" onclick="setSmtpPreset('yahoo')">🌐 Yahoo</button>
+                <button class="preset-btn" onclick="setSmtpPreset('custom')">⚙️ Custom</button>
+            </div>
+
+            <div class="input-group">
+                <div class="form-group">
+                    <label for="smtpServer">Serveur SMTP</label>
+                    <input type="text" id="smtpServer" placeholder="smtp.gmail.com">
+                </div>
+                <div class="form-group">
+                    <label for="smtpPort">Port</label>
+                    <input type="number" id="smtpPort" placeholder="587" value="587">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="senderEmail">Email de l'expéditeur</label>
+                <input type="email" id="senderEmail" placeholder="votre.email@gmail.com">
+            </div>
+
+            <div class="form-group">
+                <label for="senderPassword">Mot de passe d'application</label>
+                <input type="password" id="senderPassword" placeholder="Entrez votre mot de passe ou token d'application">
+            </div>
+
+            <div class="form-group">
+                <label for="senderName">Nom de l'expéditeur (optionnel)</label>
+                <input type="text" id="senderName" placeholder="Ex: Mon Entreprise">
+            </div>
+
+            <div class="button-group">
+                <button class="btn-test" onclick="testSmtpConfig()">🔍 Tester la config</button>
+                <div id="testStatus"></div>
+            </div>
+        </div>
+
+        <!-- Destinataires -->
+        <div class="card full-width">
+            <h2>2️⃣ Destinataires <span class="recipient-count" id="recipientCount">0</span></h2>
+            
+            <div class="form-group">
+                <label>Importer depuis Excel/CSV</label>
+                <div class="file-input-wrapper">
+                    <input type="file" id="excelFile" accept=".xlsx,.xls,.csv">
+                    <label for="excelFile" class="file-input-label">📁 Cliquez pour sélectionner un fichier</label>
+                </div>
+                <div class="file-name" id="fileName"></div>
+            </div>
+
+            <p style="text-align: center; color: #666; margin: var(--spacing) 0;">OU</p>
+
+            <div class="manual-recipients">
+                <h3 style="font-size: 14px; margin-bottom: var(--spacing); color: var(--color-primary);">Saisie manuelle</h3>
+                <div id="recipientsList"></div>
+                <button class="btn-secondary" onclick="addManualRecipient()">➕ Ajouter un destinataire</button>
+            </div>
+
+            <div class="recipients-preview" id="previewRecipients" style="display: none;">
+                <h4 style="margin-bottom: 12px;">Aperçu des destinataires</h4>
+                <table id="recipientsTable">
+                    <thead>
+                        <tr>
+                            <th>Email</th>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recipientsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Message Email -->
+        <div class="card full-width">
+            <h2>3️⃣ Rédiger l'email</h2>
+
+            <div class="form-group">
+                <label for="emailSubject">Objet de l'email</label>
+                <input type="text" id="emailSubject" placeholder="Ex: Offre exclusive -20% valable jusqu'au 25/12">
+            </div>
+
+            <div class="form-group">
+                <label for="emailMessage">Message (HTML supporté)</label>
+                <textarea id="emailMessage" placeholder="Entrez votre message. Vous pouvez utiliser {{nom}}, {{prenom}}, {{email}} pour la personnalisation.&#10;&#10;Exemple: Bonjour {{prenom}} {{nom}}, ..."></textarea>
+                <div class="info-text">💡 Utilisez {{nom}}, {{prenom}}, {{email}} pour personnaliser les emails</div>
+            </div>
+
+            <div class="email-preview" id="emailPreview" style="display: none;">
+                <h4>Aperçu du message</h4>
+                <div id="previewContent"></div>
+            </div>
+
+            <button class="btn-secondary" onclick="generatePreview()">👁️ Prévisualiser</button>
+        </div>
+
+        <!-- Actions -->
+        <div class="card full-width">
+            <div class="button-group">
+                <button class="btn-primary" onclick="validateAndPrepare()">✅ Valider la configuration</button>
+                <button class="btn-success" id="sendBtn" onclick="sendEmailsViaAPI()">🚀 Envoyer les emails</button>
+            </div>
+            <div id="statusMessage" class="status-message"></div>
+            <div id="progressContainer" style="display: none;">
+                <div><span class="spinner"></span>Envoi en cours... <span id="progressText">0/0</span></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <!-- Résultats de la campagne -->
+            <div id="campaignResults" class="campaign-results">
+                <h3 style="margin-bottom: var(--spacing);">📊 Résultats de la campagne</h3>
+                <div class="results-summary">
+                    <div class="result-item">
+                        <div class="result-value" id="totalResult">0</div>
+                        <div class="result-label">Total</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-value" style="color: var(--color-success);" id="sentResult">0</div>
+                        <div class="result-label">Envoyés ✅</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-value" style="color: var(--color-error);" id="failedResult">0</div>
+                        <div class="result-label">Échoués ❌</div>
+                    </div>
+                </div>
+                <table class="details-table" id="detailsTable" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Email</th>
+                            <th>Nom</th>
+                            <th>Statut</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detailsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration API
+        const API_BASE_URL = 'http://localhost:8000';
+
+        // Données globales
+        let smtpConfig = {
+            server: 'smtp.gmail.com',
+            port: 587,
+            email: '',
+            password: '',
+            name: 'Marketing Team'
+        };
+
+        let recipients = [];
+        let manualRecipients = [];
+        let currentCampaignId = null;
+
+        // Présets SMTP
+        const smtpPresets = {
+            gmail: { server: 'smtp.gmail.com', port: 587 },
+            outlook: { server: 'smtp-mail.outlook.com', port: 587 },
+            yahoo: { server: 'smtp.mail.yahoo.com', port: 587 },
+            custom: { server: '', port: 587 }
+        };
+
+        function setSmtpPreset(provider) {
+            const preset = smtpPresets[provider];
+            document.getElementById('smtpServer').value = preset.server;
+            document.getElementById('smtpPort').value = preset.port;
+            showStatus(`Preset ${provider.toUpperCase()} appliqué`, 'info');
+        }
+
+        async function testSmtpConfig() {
+            const server = document.getElementById('smtpServer').value;
+            const port = document.getElementById('smtpPort').value;
+            const email = document.getElementById('senderEmail').value;
+            const password = document.getElementById('senderPassword').value;
+
+            if (!server || !port || !email || !password) {
+                showStatus('Veuillez remplir tous les champs SMTP', 'error');
+                return;
+            }
+
+            const testBtn = event.target;
+            testBtn.disabled = true;
+            testBtn.innerHTML = '<span class="spinner"></span>Test en cours...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/test-smtp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        server: server,
+                        port: parseInt(port),
+                        email: email,
+                        password: password,
+                        name: document.getElementById('senderName').value || 'Marketing Team'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showStatus(data.message, 'success');
+                } else {
+                    showStatus(data.detail || 'Erreur de configuration SMTP', 'error');
+                }
+            } catch (error) {
+                showStatus(`Erreur de connexion: ${error.message}`, 'error');
+            } finally {
+                testBtn.disabled = false;
+                testBtn.innerHTML = '🔍 Tester la config';
+            }
+        }
+
+        function handleExcelFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('fileName').textContent = `✅ Fichier sélectionné: ${file.name}`;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    if (file.name.endsWith('.csv')) {
+                        const text = e.target.result;
+                        const lines = text.split('\n');
+                        const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+                        
+                        recipients = [];
+                        for (let i = 1; i < lines.length; i++) {
+                            if (!lines[i].trim()) continue;
+                            const values = lines[i].split(',').map(v => v.trim());
+                            const row = {};
+                            headers.forEach((header, idx) => {
+                                row[header] = values[idx] || '';
+                            });
+                            if (row.email) recipients.push(row);
+                        }
+                    }
+                    
+                    updateRecipientCount();
+                    updateRecipientPreview();
+                    showStatus(`${recipients.length} destinataires importés`, 'success');
+                } catch (error) {
+                    showStatus(`Erreur lors de la lecture du fichier: ${error.message}`, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function addManualRecipient() {
+            const id = Math.random().toString(36).substr(2, 9);
+            const html = `
+                <div class="recipient-row" id="recipient-${id}">
+                    <input type="email" class="recipient-email" placeholder="email@example.com">
+                    <input type="text" class="recipient-nom" placeholder="Nom">
+                    <input type="text" class="recipient-prenom" placeholder="Prénom">
+                    <button class="remove-btn" onclick="removeManualRecipient('${id}')">❌</button>
+                </div>
+            `;
+            document.getElementById('recipientsList').innerHTML += html;
+        }
+
+        function removeManualRecipient(id) {
+            document.getElementById(`recipient-${id}`).remove();
+            updateRecipientCount();
+        }
+
+        function collectManualRecipients() {
+            const rows = document.querySelectorAll('.recipient-row');
+            manualRecipients = [];
+            rows.forEach(row => {
+                const email = row.querySelector('.recipient-email').value;
+                const nom = row.querySelector('.recipient-nom').value;
+                const prenom = row.querySelector('.recipient-prenom').value;
+                
+                if (email) {
+                    manualRecipients.push({ email, nom, prenom });
+                }
+            });
+            return manualRecipients;
+        }
+
+        function updateRecipientCount() {
+            const manual = collectManualRecipients();
+            const total = recipients.length + manual.length;
+            document.getElementById('recipientCount').textContent = total;
+        }
+
+        function updateRecipientPreview() {
+            const allRecipients = [...recipients, ...collectManualRecipients()];
+            if (allRecipients.length === 0) {
+                document.getElementById('previewRecipients').style.display = 'none';
+                return;
+            }
+
+            const tbody = document.getElementById('recipientsTableBody');
+            tbody.innerHTML = '';
+            allRecipients.slice(0, 10).forEach(r => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${r.email || '-'}</td>
+                    <td>${r.nom || '-'}</td>
+                    <td>${r.prenom || '-'}</td>
+                `;
+            });
+
+            if (allRecipients.length > 10) {
+                const row = tbody.insertRow();
+                row.innerHTML = `<td colspan="3" style="text-align: center; color: #999;">... et ${allRecipients.length - 10} autres</td>`;
+            }
+
+            document.getElementById('previewRecipients').style.display = 'block';
+        }
+
+        function generatePreview() {
+            const subject = document.getElementById('emailSubject').value;
+            const message = document.getElementById('emailMessage').value;
+            
+            if (!subject || !message) {
+                showStatus('Veuillez remplir l\'objet et le message', 'warning');
+                return;
+            }
+
+            const allRecipients = [...recipients, ...collectManualRecipients()];
+            let preview = message;
+            
+            if (allRecipients.length > 0) {
+                const firstRecipient = allRecipients[0];
+                preview = preview.replace(/{{nom}}/g, firstRecipient.nom || '')
+                                 .replace(/{{prenom}}/g, firstRecipient.prenom || '')
+                                 .replace(/{{email}}/g, firstRecipient.email || '');
+            }
+
+            const previewContent = document.getElementById('previewContent');
+            previewContent.innerHTML = `<strong>Objet:</strong> ${subject}<br><br><strong>Message:</strong><br>${preview.replace(/\n/g, '<br>')}`;
+            document.getElementById('emailPreview').style.display = 'block';
+            showStatus('Aperçu généré', 'info');
+        }
+
+        function validateAndPrepare() {
+            const allRecipients = [...recipients, ...collectManualRecipients()];
+            
+            if (!document.getElementById('smtpServer').value) {
+                showStatus('Veuillez configurer le serveur SMTP', 'error');
+                return false;
+            }
+            if (!document.getElementById('senderEmail').value) {
+                showStatus('Veuillez entrer votre email', 'error');
+                return false;
+            }
+            if (!document.getElementById('senderPassword').value) {
+                showStatus('Veuillez entrer votre mot de passe', 'error');
+                return false;
+            }
+            if (allRecipients.length === 0) {
+                showStatus('Veuillez ajouter au moins un destinataire', 'error');
+                return false;
+            }
+            if (!document.getElementById('emailSubject').value) {
+                showStatus('Veuillez remplir l\'objet de l\'email', 'error');
+                return false;
+            }
+            if (!document.getElementById('emailMessage').value) {
+                showStatus('Veuillez remplir le message de l\'email', 'error');
+                return false;
+            }
+
+            showStatus(`✅ Configuration valide! Prêt à envoyer ${allRecipients.length} email(s)`, 'success');
+            return true;
+        }
+
+        async function sendEmailsViaAPI() {
+            if (!validateAndPrepare()) return;
+
+            const allRecipients = [...recipients, ...collectManualRecipients()];
+            if (allRecipients.length === 0) return;
+
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<span class="spinner"></span>Envoi en cours...';
+
+            try {
+                const payload = {
+                    smtp_config: {
+                        server: document.getElementById('smtpServer').value,
+                        port: parseInt(document.getElementById('smtpPort').value),
+                        email: document.getElementById('senderEmail').value,
+                        password: document.getElementById('senderPassword').value,
+                        name: document.getElementById('senderName').value || 'Marketing Team'
+                    },
+                    recipients: allRecipients,
+                    subject: document.getElementById('emailSubject').value,
+                    message: document.getElementById('emailMessage').value
+                };
+
+                const response = await fetch(`${API_BASE_URL}/send-campaign`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    currentCampaignId = data.campaign_id;
+                    showStatus(`Campagne lancée! ID: ${data.campaign_id}`, 'success');
+                    document.getElementById('progressContainer').style.display = 'block';
+                    
+                    // Polling pour le statut
+                    pollCampaignStatus();
+                } else {
+                    showStatus(data.detail || 'Erreur lors du lancement de la campagne', 'error');
+                }
+            } catch (error) {
+                showStatus(`Erreur: ${error.message}`, 'error');
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '🚀 Envoyer les emails';
+            }
+        }
+
+        async function pollCampaignStatus() {
+            if (!currentCampaignId) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/campaign-status/${currentCampaignId}`);
+                const data = await response.json();
+
+                document.getElementById('progressText').textContent = `${data.sent}/${data.total}`;
+                const progress = (data.sent / data.total) * 100;
+                document.getElementById('progressFill').style.width = progress + '%';
+
+                if (data.status === 'completed') {
+                    displayResults(data);
+                    document.getElementById('progressContainer').style.display = 'none';
+                    showStatus('✅ Campagne terminée!', 'success');
+                } else {
+                    // Continuer le polling
+                    setTimeout(pollCampaignStatus, 1000);
+                }
+            } catch (error) {
+                console.error('Erreur lors du polling:', error);
+            }
+        }
+
+        function displayResults(data) {
+            document.getElementById('totalResult').textContent = data.total;
+            document.getElementById('sentResult').textContent = data.sent;
+            document.getElementById('failedResult').textContent = data.failed;
+
+            const detailsTable = document.getElementById('detailsTable');
+            const detailsBody = document.getElementById('detailsTableBody');
+            
+            detailsBody.innerHTML = '';
+            
+            data.details.forEach(detail => {
+                const row = detailsBody.insertRow();
+                const badge = detail.success ? 
+                    '<span class="success-badge">✅ OK</span>' :
+                    '<span class="error-badge">❌ FAIL</span>';
+                
+                row.innerHTML = `
+                    <td>${detail.email}</td>
+                    <td>${detail.nom || '-'}</td>
+                    <td>${badge}</td>
+                    <td style="font-size: 11px; color: #666;">${detail.message}</td>
+                `;
+            });
+
+            detailsTable.style.display = 'table';
+            document.getElementById('campaignResults').classList.add('show');
+        }
+
+        function showStatus(message, type) {
+            const el = document.getElementById('statusMessage');
+            el.textContent = message;
+            el.className = `status-message status-${type}`;
+            setTimeout(() => {
+                el.className = 'status-message';
+            }, 5000);
+        }
+
+        // Event listeners
+        document.getElementById('excelFile').addEventListener('change', handleExcelFile);
+        
+        // Initialiser avec un destinataire vide
+        document.addEventListener('DOMContentLoaded', () => {
+            addManualRecipient();
+        });
+
+        // Mettre à jour le compte lors de la saisie
+        document.addEventListener('input', (e) => {
+            if (e.target.classList.contains('recipient-email')) {
+                updateRecipientCount();
+                updateRecipientPreview();
+            }
+        });
+    </script>
+</body>
+</html>

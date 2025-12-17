@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  email-marketing-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - SMTP_SERVER=${SMTP_SERVER:-smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_EMAIL=${SMTP_EMAIL:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - DEBUG=${DEBUG:-True}
+    volumes:
+      - ./logs:/app/logs
+      - ./templates:/app/templates
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    container_name: email-marketing-manager
+    restart: unless-stopped
+
+# Démarrage:
+# docker-compose up -d
+#
+# Arrêt:
+# docker-compose down
+#
+# Logs:
+# docker-compose logs -f email-marketing-api
